@@ -131,15 +131,28 @@ t = anova(np.concatenate([y1, y2]), d,
 
 
 # doe.py にもあります
-def sheet(cols, levels, table=L8, repeat=1, seed=0):
+def sheet(cols, levels, table=L8, repeat=1, seed=0,
+          excel=False):
     """実験の順番と条件の一覧。levels は要因 → 2 つの値"""
     order = np.random.default_rng(seed).permutation(
         np.repeat(range(len(table)), repeat))
-    print("順", "行", *levels, sep="\t")
+    rows = [["順", "行", *cols]]
     for i, r in enumerate(order, 1):
-        row = [levels[k][table[r, c - 1]]
-               for k, c in cols.items()]
-        print(i, r + 1, *row, sep="\t")
+        rows.append([str(i), str(r + 1)] + [
+            str(levels[k][table[r, c - 1]])
+            for k, c in cols.items()])
+
+    def size(s):
+        """全角の文字を 2 と数えた長さ"""
+        return sum(1 + (ord(x) > 255) for x in s)
+
+    # どの列も、いちばん長い値に幅をそろえる
+    wide = [max(map(size, c)) for c in zip(*rows)]
+    for row in rows:
+        line = [x + " " * (w - size(x))
+                for x, w in zip(row, wide)]
+        print("\t".join(row) if excel
+              else " ".join(line).rstrip())
 
 
 sheet({"温度": 1, "時間": 2, "圧力": 4, "下地": 7},
