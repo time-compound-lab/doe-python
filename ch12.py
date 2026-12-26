@@ -6,7 +6,8 @@ import numpy as np
 from scipy import stats
 
 # 小さい数を 1e-05 の形にせず、38 字で折り返して表示する
-np.set_printoptions(suppress=True, linewidth=38)
+np.set_printoptions(
+    suppress=True, linewidth=38)
 
 
 def hill(t, m):
@@ -171,6 +172,8 @@ print(f"圧力 {p:.0f} ガス比 {h:.1f}  予想 {low:.1f}")
 grid = np.linspace(-1, 1, 41)
 U, V = [g.ravel() for g in np.meshgrid(grid, grid)]
 inside = U ** 2 + V ** 2 <= 1.0001
+# はがれを避けて、ガス比は 5 以上
+inside &= 6 + 4 * V >= 4.99
 Z1, Z2 = [surface(U[inside], V[inside])
           @ np.linalg.lstsq(X, y)[0]
           for y in (uneven, stress)]

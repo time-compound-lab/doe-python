@@ -94,8 +94,9 @@ def report(y, cols, *pairs, table=L8):
         empty.discard(col)
         h = [x for x in hidden(cols, col)
              if x != name]
-        print(f"{name:3}{S:8.2f}{f:3}{F0:8.2f}"
-              f"{p:7.4f}", " ".join(h) or "-")
+        print(f"{name:3}{S:8.2f}{f:3}"
+              f"{F0:8.2f}{p:7.4f}",
+              " ".join(h) or "-")
     S, f, _ = t["e"]
     h = [x for c in sorted(empty)
          for x in hidden(cols, c)]
@@ -167,7 +168,8 @@ def need(diff, k=2, goal=0.8):
 def sheet(cols, levels, table=L8, repeat=1, seed=0,
           excel=False):
     """実験の順番と条件の一覧。levels は要因 → 2 つの値"""
-    order = np.random.default_rng(seed).permutation(
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(
         np.repeat(range(len(table)), repeat))
     rows = [["順", "行", *cols]]
     for i, r in enumerate(order, 1):

@@ -20,7 +20,8 @@ block = np.array(list("AAAAAABBBBBB"))
 fixed = lot = 0
 for _ in range(1000):
     fixed += drifting(block, rng)
-    lot += drifting(rng.permutation(block), rng)
+    mixed = rng.permutation(block)
+    lot += drifting(mixed, rng)
 print(f"まとめて {fixed / 10:.1f}%")
 print(f"くじ順　 {lot / 10:.1f}%")
 

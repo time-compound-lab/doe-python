@@ -197,8 +197,8 @@ print(len(got), "通り")
 for k, n in enumerate(NAMES):
     g, f = got[:, k], full[k]
     rev = (g * f < 0).mean()
-    print(f"{f:6.1f}{g.min():7.1f} 〜{g.max():6.1f}"
-          f"{rev:5.0%} {n}")
+    print(f"{f:6.1f}{g.min():7.1f} 〜"
+          f"{g.max():6.1f}{rev:5.0%} {n}")
 
 
 # doe.py にもあります
@@ -245,8 +245,9 @@ def report(y, cols, *pairs, table=L8):
         empty.discard(col)
         h = [x for x in hidden(cols, col)
              if x != name]
-        print(f"{name:3}{S:8.2f}{f:3}{F0:8.2f}"
-              f"{p:7.4f}", " ".join(h) or "-")
+        print(f"{name:3}{S:8.2f}{f:3}"
+              f"{F0:8.2f}{p:7.4f}",
+              " ".join(h) or "-")
     S, f, _ = t["e"]
     h = [x for c in sorted(empty)
          for x in hidden(cols, c)]

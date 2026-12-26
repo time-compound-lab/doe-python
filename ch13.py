@@ -116,7 +116,8 @@ def contest(make, players, n=500):
             score.append(100 * f.true(x) / f.top())
         s = np.array(score)
         good, bad = (s >= 90).mean(), (s < 50).mean()
-        print(f"{s.mean():4.0f}{good:6.0%}{bad:6.0%}"
+        print(f"{s.mean():4.0f}"
+              f"{good:6.0%}{bad:6.0%}"
               f"{f.count:4} {play.__name__}")
 
 
