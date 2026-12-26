@@ -1,0 +1,153 @@
+"""第12章 応答曲面法で、頂上を探す
+
+実行：python3 ch12.py
+"""
+import numpy as np
+
+# 小さい数を 1e-05 の形にせず、54 字で折り返して表示する
+np.set_printoptions(suppress=True, linewidth=54)
+
+
+def hill(t, m):
+    """温度 t℃、時間 m 分の本当の強さ。頂上は 165℃・28分"""
+    u, v = (t - 165) / 20, (m - 28) / 8
+    return 60 - 3 * u ** 2 - 2 * v ** 2 + 2 * u * v
+
+
+rng = np.random.default_rng(12)
+
+
+def measure(t, m):
+    return round(hill(t, m) + rng.normal(0, 0.5), 1)
+
+
+print("いまの条件", hill(130, 18))
+
+
+u = np.array([-1, -1, 1, 1, 0, 0, 0])
+v = np.array([-1, 1, -1, 1, 0, 0, 0])
+y = np.array([measure(130 + 5 * a, 18 + 2 * b)
+              for a, b in zip(u, v)])
+gu, gv = (y @ u) / 4, (y @ v) / 4
+print(y)
+print(f"5℃ で {gu:+.2f}、2分 で {gv:+.2f}")
+gap = y[:4].mean() - y[4:].mean()
+print(f"四隅 − まん中 {gap:+.2f}")
+
+
+for k in range(0, 11, 2):
+    t, m = 130 + 5 * k, 18 + 2 * k * gv / gu
+    print(f"{t}℃ {m:4.1f}分  {measure(t, m)}")
+
+
+r = 2 ** 0.5
+u = np.array([-1, -1, 1, 1, -r, r, 0, 0] + [0] * 5)
+v = np.array([-1, 1, -1, 1, 0, 0, -r, r] + [0] * 5)
+
+
+def real(u, v):
+    return 160 + 10 * u, 20 + 6 * v
+
+
+def surface(u, v):
+    """2 次式の 6 つの項"""
+    return np.column_stack(
+        [np.ones_like(u), u, v, u * u, v * v, u * v])
+
+
+y = np.array([measure(*real(a, c))
+              for a, c in zip(u, v)])
+b, S, *_ = np.linalg.lstsq(surface(u, v), y)
+print(y)
+print("係数", b.round(2))
+print(f"誤差の標準偏差 {(S[0] / (13 - 6)) ** 0.5:.2f}")
+
+
+def summit(b):
+    """停留点と、曲がり方（固有値）"""
+    B = np.array([[b[3], b[5] / 2], [b[5] / 2, b[4]]])
+    point = np.linalg.solve(-2 * B, b[1:3])
+    return point, np.linalg.eigvalsh(B)
+
+
+point, bend = summit(b)
+t, m = real(*point)
+top = (surface(*point[:, None]) @ b)[0]
+print("曲がり方", bend.round(2))
+print(f"停留点 {t:.0f}℃ {m:.1f}分  予想の強さ {top:.1f}")
+print(f"そこでの本当の強さ {hill(t, m):.1f}")
+
+
+rng = np.random.default_rng(0)
+place, height, peak = [], [], 0
+for _ in range(1000):
+    y = np.array([measure(*real(a, c))
+                  for a, c in zip(u, v)])
+    b = np.linalg.lstsq(surface(u, v), y)[0]
+    point, bend = summit(b)
+    if bend.max() < 0:
+        peak += 1
+        spot = real(*point)
+        place.append(spot)
+        height.append(hill(*spot))
+lo, hi = np.percentile(place, (5, 95), axis=0)
+print("頂上と出た回数", peak)
+print(f"温度 {lo[0]:.0f} 〜 {hi[0]:.0f}℃"
+      f"  時間 {lo[1]:.0f} 〜 {hi[1]:.0f}分")
+low = np.percentile(height, 5)
+print(f"本当の強さ、下から 5% の値 {low:.1f}")
+
+
+CVD = np.array([        # 圧力, ガス比, むら, 応力
+    [80, 6, 4.6, 8.04], [42, 6, 6.2, 7.78],
+    [68.87, 3.17, 3.4, 7.58],
+    [15.13, 8.83, 6.9, 7.27],
+    [4, 6, 7.3, 6.49], [42, 6, 6.4, 7.69],
+    [15.13, 3.17, 8.6, 6.66], [42, 2, 6.3, 7.16],
+    [68.87, 8.83, 5.1, 8.33], [42, 10, 5.4, 8.19],
+    [42, 6, 5.0, 7.90]])
+P, H, uneven, stress = CVD.T
+u, v = (P - 42) / 38, (H - 6) / 4
+
+
+for name, y in (("むら", uneven), ("応力", stress)):
+    b = np.linalg.lstsq(surface(u, v), y)[0]
+    point, bend = summit(b)
+    where = 42 + 38 * point[0], 6 + 4 * point[1]
+    print(name, "係数", b.round(3))
+    print("  曲がり方", bend.round(2))
+    print(f"  停留点 圧力 {where[0]:.0f}"
+          f" ガス比 {where[1]:.1f}")
+
+
+def rounded(x):
+    return np.where(abs(abs(x) - 0.707) < 0.01,
+                    0.71 * np.sign(x), x)
+
+
+X = surface(rounded(u), rounded(v))
+print(np.linalg.lstsq(X, uneven)[0].round(5))
+
+
+edge = [(np.cos(a), np.sin(a))
+        for a in np.linspace(0, 2 * np.pi, 361)]
+b = np.linalg.lstsq(surface(u, v), uneven)[0]
+z = surface(*np.array(edge).T) @ b
+k = z.argmin()
+p, h = 42 + 38 * edge[k][0], 6 + 4 * edge[k][1]
+print(f"圧力 {p:.0f} ガス比 {h:.1f}  予想 {z[k]:.1f}")
+
+
+grid = np.linspace(-1, 1, 41)
+U, V = [g.ravel() for g in np.meshgrid(grid, grid)]
+inside = U ** 2 + V ** 2 <= 1.0001
+X = surface(U[inside], V[inside])
+B = [np.linalg.lstsq(surface(u, v), y)[0]
+     for y in (uneven, stress)]
+Z1, Z2 = X @ B[0], X @ B[1]
+for limit in (8.0, 7.5, 7.0):
+    ok = np.flatnonzero(Z2 <= limit)
+    k = ok[Z1[ok].argmin()]
+    print(f"応力 {limit} 以下なら  むら {Z1[k]:.1f}"
+          f"  圧力 {42 + 38 * U[inside][k]:.0f}"
+          f"  ガス比 {6 + 4 * V[inside][k]:.1f}")
