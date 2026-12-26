@@ -17,7 +17,7 @@ y1 = [32, 34, 33, 33, 35, 38, 38, 37, 37, 36, 38, 37]
 r = anova(y1, d, "A")
 
 
-big = np.array(ohm) * 1000
+big = np.array(ohm) * 100
 r1 = anova(big, machine, "A")
 low = np.array(ohm) - 196
 r2 = anova(low, machine, "A", show=False)

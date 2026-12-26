@@ -181,9 +181,9 @@ def parts(col, cols):
 
 found = list(parts(1, (1, 2, 3, 4, 5)))
 for name, v in found:
-    print(f"{v:7.2f}  {name}")
-print(f"{sum(v for _, v in found):7.2f}  合計")
-print(f"{part[0]:7.2f}  L8 の 1 列目")
+    print(f"{v:6.2f} {name}")
+print(f"{sum(v for _, v in found):6.2f} 合計")
+print(f"{part[0]:6.2f} L8 の 1 列目")
 
 
 got = []
@@ -197,8 +197,8 @@ print(len(got), "通り")
 for k, n in enumerate(NAMES):
     g, f = got[:, k], full[k]
     rev = (g * f < 0).mean()
-    print(f"{f:7.1f} |{g.min():7.1f} 〜{g.max():7.1f}"
-          f" |{rev:4.0%}  {n}")
+    print(f"{f:6.1f}{g.min():7.1f} 〜{g.max():6.1f}"
+          f"{rev:5.0%} {n}")
 
 
 # doe.py にもあります
@@ -225,12 +225,17 @@ for cols in ({"A": 1, "B": 2, "C": 3, "D": 4},
 def report(y, cols, *pairs, table=L8):
     """分散分析表に、同じ列にいる疑う相手を付ける"""
     y = np.asarray(y, float)
-    r = y.size // len(table)       # くり返しの数
+    if table.max() > 1:
+        raise ValueError("2 水準の表だけに使えます")
+    if y.size % len(table) or np.isnan(y).any():
+        raise ValueError("個数が合わないか、空欄がある")
+    # r はくり返しの数
+    r = y.size // len(table)
     d = {k: np.repeat(table[:, c - 1], r)
          for k, c in cols.items()}
     t = anova(y.ravel(), d, *cols, *pairs, show=False)
-    head = "S   f      F0       p  same col"
-    print(" " * 11 + head)
+    head = "{:>11}{:>3}{:>8}{:>7} 相手"
+    print(head.format("S", "f", "F0", "p"))
     empty = set(range(1, table.shape[1] + 1))
     for name in [*cols, *pairs]:
         S, f, V, F0, p = t[name]
@@ -240,14 +245,14 @@ def report(y, cols, *pairs, table=L8):
         empty.discard(col)
         h = [x for x in hidden(cols, col)
              if x != name]
-        print(f"{name:3}{S:9.2f}{f:4}"
-              f"{F0:8.2f}{p:8.4f}  ",
-              " ".join(h) or "-", sep="")
+        print(f"{name:3}{S:8.2f}{f:3}{F0:8.2f}"
+              f"{p:7.4f}", " ".join(h) or "-")
     S, f, _ = t["e"]
     h = [x for c in sorted(empty)
          for x in hidden(cols, c)]
-    print(f"e  {S:9.2f}{f:4}", " " * 18,
-          " ".join(h) or "-", sep="")
+    print(f"e  {S:8.2f}{f:3}")
+    for i in range(0, len(h), 6):
+        print("e の相手", *h[i:i + 6])
     return t
 
 

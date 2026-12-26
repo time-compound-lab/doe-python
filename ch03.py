@@ -34,10 +34,11 @@ def when_significant(n, diff=1, times=10000):
 
 for n in (3, 5, 10, 17):
     every, hit, reverse = when_significant(n)
-    print(f"{n:3} 個ずつ  全部 {every:.2f}"
-          f"  有意だけ {hit:.2f}  逆向き {reverse:.1%}")
+    print(f"{n:2} 個 全部 {every:.2f}"
+          f" 有意だけ {hit:.2f} 逆 {reverse:.1%}")
 
 
+# doe.py にもあります
 def exact_power(n, diff, k=2):
     """検出力の計算。k 水準のうち 1 つだけが diff 高い"""
     f1, f2 = k - 1, k * (n - 1)

@@ -35,8 +35,10 @@ for i, k in enumerate(rng.permutation(8), 1):
 rng = np.random.default_rng(7)
 day = np.repeat(range(4), 3)
 material = np.tile(range(3), 4)
-humid = np.array([0, 4, -3, 2])   # 日による上がり下がり
-effect = np.array([0, 1.5, 3])    # 材料の本当の効き目
+# 日による上がり下がり
+humid = np.array([0, 4, -3, 2])
+# 材料の本当の効き目
+effect = np.array([0, 1.5, 3])
 y = (37 + humid[day] + effect[material]
      + rng.normal(0, 0.8, 12)).round(1)
 print(y.reshape(4, 3))
@@ -100,3 +102,43 @@ for _ in range(1000):
     batch += stats.ttest_ind(a, b).pvalue < 0.05
 print(f"24 個として  {piece / 10:.1f}%")
 print(f"6 回の炉として {batch / 10:.1f}%")
+
+
+furnace = np.repeat(range(6), 4)
+amount = np.tile([0, 0, 1, 1], 6)
+d = {"R": furnace, "A": furnace % 2, "B": amount}
+
+
+def bake(rng):
+    """炉ごとのずれと、1 個ごとのばらつき。A は効かない"""
+    shift = rng.normal(0, 1, 6)[furnace]
+    y = 37 + amount + shift + rng.normal(0, 0.6, 24)
+    return y.round(1)
+
+
+y = bake(np.random.default_rng(3))
+t = anova(y, d, "A", "B", "A:B")
+
+
+mean = y.reshape(6, 4).mean(axis=1)
+t = anova(mean, {"A": d["A"][::4]}, "A")
+
+
+t = anova(y, d, "R", "B", "A:B")
+
+
+rng = np.random.default_rng(0)
+hit = np.zeros(4)
+for _ in range(1000):
+    y = bake(rng)
+    one = anova(y, d, "A", "B", show=False)
+    mean = y.reshape(6, 4).mean(axis=1)
+    big = anova(mean, {"A": d["A"][::4]}, "A",
+                show=False)
+    small = anova(y, d, "R", "B", "A:B", show=False)
+    p = [one["A"], big["A"], one["B"], small["B"]]
+    hit += [r[4] < 0.05 for r in p]
+print("有意の割合　　 1 枚　 2 枚")
+for name, h in (("温度（無効）　", hit[:2]),
+                ("塗布量（有効）", hit[2:])):
+    print(name, *(f"{x / 1000:6.1%}" for x in h))

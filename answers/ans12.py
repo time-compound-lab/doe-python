@@ -22,7 +22,7 @@ def real(u, v):
 
 
 rng = np.random.default_rng(0)
-place = []
+place, inside = [], 0
 for _ in range(1000):
     y = np.array([measure(*real(a, c))
                   for a, c in zip(u, v)])
@@ -30,16 +30,18 @@ for _ in range(1000):
         np.linalg.lstsq(surface(u, v), y)[0])
     if bend.max() < 0:
         place.append(real(*point))
+        inside += np.hypot(*point) <= r
 lo, hi = np.percentile(place, (5, 95), axis=0)
 print("頂上と出た回数", len(place))
-print(f"温度 {lo[0]:.0f} 〜 {hi[0]:.0f}℃"
-      f"  時間 {lo[1]:.0f} 〜 {hi[1]:.0f}分")
+print("うち範囲の中", inside)
+print(f"温度 {lo[0]:.0f} 〜 {hi[0]:.0f}℃")
+print(f"時間 {lo[1]:.0f} 〜 {hi[1]:.0f}分")
 
 
 u, v = (P - 42) / 38, (H - 6) / 4
 X = surface(u, v)
 b, S, *_ = np.linalg.lstsq(X, uneven)
 center = uneven[(u == 0) & (v == 0)]
-print("まん中の 3 回", center,
-      f"標準偏差 {center.std(ddof=1):.2f}")
+print("まん中の 3 回", center)
+print(f"その標準偏差 {center.std(ddof=1):.2f}")
 print(f"曲面からの残り {(S[0] / (11 - 6)) ** 0.5:.2f}")

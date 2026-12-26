@@ -33,6 +33,7 @@ def cells(d, term):
     return Z
 
 
+# doe.py にもあります
 def anova(y, d, *terms, show=True):
     """分散分析表。d は {"A": 水準の列, ...}"""
     y = np.asarray(y, float)
@@ -53,8 +54,8 @@ def anova(y, d, *terms, show=True):
         out[t] = S, f, S / f, F0, p
     out["e"], out["T"] = (S0, fe, Ve), T
     if show:
-        form = "9.2f", "4d", "9.2f", "8.2f", "8.4f"
-        head = "{:>12}{:>4}{:>9}{:>8}{:>8}"
+        form = "8.2f", "3d", "8.2f", "8.2f", "7.4f"
+        head = "{:>11}{:>3}{:>8}{:>8}{:>7}"
         print(head.format("S", "f", "V", "F0", "p"))
         for t, r in out.items():
             print(f"{t:3}" + "".join(
@@ -73,7 +74,7 @@ from statsmodels.stats.anova import anova_lm
 
 df = pd.DataFrame({"y": y, **d})
 check = anova_lm(ols("y ~ C(A)", df).fit())
-print(check.round(4).to_string())
+print(check.T.round(4))
 
 
 # 196 をこえた分（1 万分の 1 が単位）。1 行が 1 台
@@ -97,8 +98,8 @@ ci = t.confidence_interval()
 for i, j in ((1, 0), (2, 0), (1, 2)):
     gap, p = t.statistic[i, j], t.pvalue[i, j]
     low, high = ci.low[i, j], ci.high[i, j]
-    print(f"A{i+1} - A{j+1}  差 {gap:.0f}  "
-          f"幅 {low:5.2f} 〜{high:5.2f}  p = {p:.3f}")
+    print(f"A{i+1}-A{j+1} 差 {gap:.0f}"
+          f" 幅 {low:5.2f} 〜{high:5.2f} p={p:.3f}")
 
 
 rng = np.random.default_rng(0)

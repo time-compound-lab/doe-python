@@ -12,7 +12,7 @@ c = np.array([0, 1, 0, 1, 0, 1, 0, 1])
 print("a と b が違う  ", a ^ b)
 print("a と c が違う  ", a ^ c)
 print("b と c が違う  ", b ^ c)
-print("1 が奇数個    ", a ^ b ^ c)
+print("1 が奇数個     ", a ^ b ^ c)
 
 
 # doe.py にもあります
@@ -50,7 +50,8 @@ print(balanced(L4), balanced(L8), balanced(L16))
 
 rng = np.random.default_rng(0)
 y = rng.normal(0, 1, (10000, 8))
-one = y[:, 1] - y[:, 0]     # 1 回と 1 回の差
+# 1 回と 1 回の差
+one = y[:, 1] - y[:, 0]
 col = L8[:, 0] == 1
 eight = y[:, col].mean(1) - y[:, ~col].mean(1)
 print(f"{one.std():.2f}  一つずつ")
@@ -65,7 +66,7 @@ d = {k: L8[:, c - 1] for k, c in cols.items()}
 rng = np.random.default_rng(27)
 y = 32 + sum(EFFECT[k] * d[k] for k in d)
 y = (y + rng.normal(0, 1, 8)).round(1)
-print(y)
+print(y.reshape(2, 4))
 t = anova(y, d, *"ABCDE")
 
 
@@ -87,18 +88,24 @@ for fe in (1, 2, 3, 5, 10, 20):
 t = anova(y, d, "A", "C", "D")
 
 
-def pooled(y, keep):
-    """大きい keep 個だけ残した表で、1 つでも有意か"""
+def pooled(y, keep, rng):
+    """大きい keep 個を残した表で、1 つでも有意か
+
+    （混ぜた誤差で比べたとき, 別に測った誤差のとき）
+    """
     S = sorted((y[L8[:, j] == 1].sum()
                 - y[L8[:, j] == 0].sum()) ** 2 / 8
                for j in range(7))
     fe = 7 - keep
-    F0 = S[-1] / (sum(S[:fe]) / fe)
+    other = (rng.normal(0, 1, fe) ** 2).sum()
+    F0 = np.array([S[-1] / (sum(S[:fe]) / fe),
+                   S[-1] / (other / fe)])
     return stats.f.sf(F0, 1, fe) < 0.05
 
 
 rng = np.random.default_rng(0)
 Y = rng.normal(0, 1, (2000, 8))
+print("残す数  混ぜた誤差  別の誤差")
 for keep in (1, 2, 3):
-    rate = np.mean([pooled(y, keep) for y in Y])
-    print(f"上位 {keep} つを残す  {rate:.0%}")
+    r = np.mean([pooled(y, keep, rng) for y in Y], 0)
+    print(f"上位 {keep} つ{r[0]:9.0%}{r[1]:11.0%}")

@@ -31,5 +31,5 @@ eta = np.array([sn(y) for y in Y])
 for k, col in zip("ABCD", L9.T):
     a = [eta[col == i].mean() for i in range(3)]
     b = [s[col == i].mean() for i in range(3)]
-    print(k, *(f"{x:5.1f}" for x in a), " |",
-          *(f"{x:5.2f}" for x in b))
+    print(k, *(f"{x:4.1f}" for x in a), "|",
+          *(f"{x:4.2f}" for x in b))

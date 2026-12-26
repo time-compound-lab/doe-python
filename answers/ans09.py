@@ -28,5 +28,5 @@ for k, v in d18.items():
     best[k] = int(np.argmax(m))
 guess, _ = predict(y, d18, best, repeat=4)
 real = 30 + sum(GAIN[k][best[k]] for k in GAIN)
-print(best)
+print("選んだ水準", *best.values())
 print(f"予想 {guess:.1f}  本当 {real}")

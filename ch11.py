@@ -25,6 +25,7 @@ def sn(y):
     return 10 * np.log10(ratio)
 
 
+# doe.py にもあります
 def ln_s(y):
     """ばらつきだけの物差し。小さいほど良いので符号を変える"""
     return -np.log(y.std(ddof=1))
@@ -115,3 +116,19 @@ d = dict(zip("ABCD", np.repeat(L9, 4, axis=0).T))
 d["N"] = np.tile([0, 0, 1, 1], 9)
 t = anova(100 * np.log(Y.ravel()), d, *"ABCDN",
           "A:N", "B:N", "C:N", "D:N")
+
+
+rng = np.random.default_rng(0)
+for slip in (0, 0.02):
+    hit = np.zeros(2)
+    for _ in range(500):
+        W = np.array([[coat(*row, N, rng)
+                       for N in (-1, -1, 1, 1)]
+                      for row in L9])
+        W *= 1 + slip * rng.normal(size=(9, 1))
+        t = anova(100 * np.log(W.ravel()), d,
+                  *"ABCDN", "A:N", "B:N", "C:N",
+                  "D:N", show=False)
+        hit += [t[k][4] < 0.05 for k in ("D", "D:N")]
+    a, b = hit / 500
+    print(f"ずれ {slip:.0%}  D {a:.0%}  D:N {b:.0%}")

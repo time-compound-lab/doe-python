@@ -26,3 +26,7 @@ good = COLS
 COLS = [1, 2, 3, 4, 5, 6]
 contest(Factory, [by_design])
 COLS = good
+
+
+MORE = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+contest(Factory, [by_design])

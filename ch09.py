@@ -24,6 +24,7 @@ L18 = np.array([[int(c) for c in row] for row in """
 print(L18.shape)
 
 
+# doe.py にもあります
 def axes(X):
     """X の列で作れる動きの、直交した座標軸"""
     U, s, _ = np.linalg.svd(X)
@@ -104,6 +105,7 @@ for k, v in d18.items():
     print(k, "  ".join(f"{x:5.2f}" for x in m))
 
 
+# doe.py にもあります
 def predict(y, d, best, repeat):
     """best の条件の予想と、その幅（repeat 回の平均）"""
     y = np.asarray(y)
@@ -125,7 +127,8 @@ print(f"予想 {guess:.1f} ± {width:.1f}")
 rng = np.random.default_rng(2)
 d1 = {k: np.full(4, best.get(k, 0)) for k in "ABCDE"}
 check = process(d1, rng)
-print("確認実験", check, f"平均 {check.mean():.1f}")
+print("確認実験", check)
+print(f"その平均 {check.mean():.1f}")
 
 
 rng = np.random.default_rng(4)

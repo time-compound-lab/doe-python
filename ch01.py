@@ -15,8 +15,10 @@ def peel(n, effect=0):
 
 without = peel(5)
 water = peel(5)
-print("入れない", without, f"平均 {without.mean():.2f}")
-print("水を入れた", water, f"平均 {water.mean():.2f}")
+print("入れない　", without)
+print("水を入れた", water)
+m1, m2 = without.mean(), water.mean()
+print(f"平均 {m1:.2f} と {m2:.2f}")
 
 
 from itertools import combinations
@@ -52,13 +54,16 @@ def p_value(effect):
 rng = np.random.default_rng(0)
 ps = np.array([p_value(0) for _ in range(1000)])
 print("有意（p < 0.05）", (ps < 0.05).sum(), "回")
-print(np.histogram(ps, 10, (0, 1))[0], "0.1 刻み")
+count = np.histogram(ps, 10, (0, 1))[0]
+print("0.1 刻みの回数")
+print(count.reshape(2, 5))
 
 
 rng = np.random.default_rng(0)
 ps3 = np.array([p_value(3) for _ in range(1000)])
 print("有意", (ps3 < 0.05).sum(), "回")
-print(np.histogram(ps3, 10, (0, 1))[0], "0.1 刻み")
+count = np.histogram(ps3, 10, (0, 1))[0]
+print(count.reshape(2, 5))
 
 
 rng = np.random.default_rng(0)

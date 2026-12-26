@@ -94,11 +94,12 @@ t = anova(y3, {"A": A3, "B": B4}, "A", "B")
 t = anova(y3, {"A": A3, "B": B4}, "A", "B", "A:B")
 
 
-keep = np.arange(8) != 7            # 最後の 1 個が欠けた
+# 最後の 1 個が欠けた
+keep = np.arange(8) != 7
 d = {"A": A[keep], "B": B[keep]}
 for order in (("A", "B"), ("B", "A")):
     r = anova(y[keep], d, *order, "A:B", show=False)
-    print(*order, "の順", end="  ")
-    for k in ("A", "B", "A:B"):
-        print(f"{k} {r[k][0]:.2f}", end="  ")
+    print(*order, "の順", end="")
+    for k in (*order, "A:B"):
+        print(f" {k} {r[k][0]:.2f}", end="")
     print()

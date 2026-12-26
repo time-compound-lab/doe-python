@@ -28,6 +28,7 @@ for row, y in zip(L9, Y):
     print(row, y)
 
 
+# doe.py にもあります
 def sn_target(y):
     """望目特性の SN 比"""
     ratio = y.mean() ** 2 / y.var(ddof=1)
@@ -78,8 +79,9 @@ for name, cond in (("いまの条件", (0, 0, 0, 0)),
                    ("厚さだけ直す", (1, 0, 0, 0)),
                    ("二段階で決めた", (1, 0, 1, 0))):
     m, s, lo, hi = confirm(cond, rng)
-    print(f"平均 {m:.1f}  標準偏差 {s:.1f}"
-          f"  {lo:.1f} 〜 {hi:.1f}  {name}")
+    print(name)
+    print(f"  平均 {m:.1f} 標準偏差 {s:.1f}"
+          f"  {lo:.1f} 〜 {hi:.1f}")
 
 
 def picks_c1(levels, rng):

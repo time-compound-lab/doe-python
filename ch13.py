@@ -65,6 +65,9 @@ def lottery(f):
 
 
 COLS = [1, 2, 4, 8, 7, 11]
+# 追加で試す場所（まん中 4 回と、軸の上の 4 点）
+MORE = 4 * [(0, 0)] + [
+    (-1, 0), (1, 0), (0, -1), (0, 1)]
 
 
 def by_design(f):
@@ -75,16 +78,16 @@ def by_design(f):
 
     pairs = combinations(range(6), 2)
 
-    def strength(p):              # 交互作用の大きさ
+    def strength(p):
+        """交互作用の大きさ"""
         i, j = p
         size = abs(y @ (X[:, i] * X[:, j]))
         alone = abs(effect[[i, j]]).sum()
         return round(size, 6), alone
 
     i, j = max(pairs, key=strength)
-    more = np.tile(x, (8, 1))     # 追加の 8 回
-    more[:, [i, j]] = 4 * [(0, 0)] + [
-        (-1, 0), (1, 0), (0, -1), (0, 1)]
+    more = np.tile(x, (len(MORE), 1))
+    more[:, [i, j]] = MORE
     X = np.vstack([X, more])
     y = np.append(y, [f.run(m) for m in more])
 
@@ -94,7 +97,8 @@ def by_design(f):
             [np.ones(len(X)), X, a * b, a * a, b * b])
 
     coef, S, *_ = np.linalg.lstsq(terms(X), y)
-    f.left = (S[0] / (24 - 10)) ** 0.5  # 残りの大きさ
+    # 当てはめた残りの大きさ
+    f.left = (S[0] / (len(y) - 10)) ** 0.5
     g = np.linspace(-1, 1, 21)
     spots = np.tile(x, (21 * 21, 1))
     spots[:, i], spots[:, j] = (
@@ -103,7 +107,7 @@ def by_design(f):
 
 
 def contest(make, players, n=500):
-    print("平均  90点以上  50点未満  回数")
+    print("平均 / 90点以上 / 50点未満 / 回数")
     for play in players:
         score = []
         for seed in range(n):
@@ -112,8 +116,8 @@ def contest(make, players, n=500):
             score.append(100 * f.true(x) / f.top())
         s = np.array(score)
         good, bad = (s >= 90).mean(), (s < 50).mean()
-        print(f"{s.mean():4.0f}{good:9.0%}{bad:10.0%}"
-              f"{f.count:6}  {play.__name__}")
+        print(f"{s.mean():4.0f}{good:6.0%}{bad:6.0%}"
+              f"{f.count:4} {play.__name__}")
 
 
 players = [by_design, one_by_one,

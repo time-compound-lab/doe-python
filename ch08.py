@@ -42,10 +42,12 @@ print(assign("ABCD", "A:B"))
 
 print(assign("ABCD", "A:B", "C:D"))
 print(assign("ABCD", "A:B", "A:C"))
-print(assign("ABCDE", "A:B"))
+bad, cols = assign("ABCDE", "A:B")
+print("隠れる数", bad, "列", *cols.values())
 
 
-print(assign("ABCDEF", "A:B", "C:D", table=L16))
+bad, cols = assign("ABCDEF", "A:B", "C:D", table=L16)
+print("隠れる数", bad, "列", *cols.values())
 
 
 from itertools import combinations
@@ -53,10 +55,10 @@ from itertools import combinations
 every = [f"{p}:{q}"
          for p, q in combinations("ABCDE", 2)]
 bad, five = assign("ABCDE", *every, table=L16)
-print(bad, five)
+print("隠れる数", bad, "列", *five.values())
 used = [*five.values(),
         *(five[p[0]] ^ five[p[2]] for p in every)]
-print(sorted(used))
+print(*sorted(used))
 
 
 for table, most in ((L8, 5), (L16, 9)):
@@ -67,8 +69,8 @@ for table, most in ((L8, 5), (L16, 9)):
                  for p, q in combinations(names, 2)]
         clear, _ = assign(names, table=table)
         full = assign(names, *pairs, table=table)[1]
-        print(f"  {k} 要因  要因に隠れる数 {clear:2}"
-              "  交互作用も全部", "○" if full else "×")
+        print(f"{k} 要因 隠れる数 {clear:2}"
+              " 交互作用も全部", "○" if full else "×")
 
 
 RUNS = """
@@ -112,12 +114,13 @@ second = 1 - first                      # 裏返し
 y1, y2 = peel(first, rng), peel(second, rng)
 
 
+print("    1回目  2回目    平均  差の半分")
 for k, name in enumerate("ABCD"):
     g1 = gap(first[:, k], y1)
     g2 = gap(second[:, k], y2)
     mid, half = (g1 + g2) / 2, (g1 - g2) / 2
-    print(f"{name}  1 回目 {g1:5.1f}  2 回目 {g2:5.1f}"
-          f"  平均 {mid:5.1f}  差の半分 {half:5.1f}")
+    print(f"{name}{g1:7.1f}{g2:7.1f}"
+          f"{mid:7.1f}{half:9.1f}")
 
 
 both = np.vstack([first, second])
@@ -127,10 +130,11 @@ t = anova(np.concatenate([y1, y2]), d,
           "R", *"ABCD", "A:B", "A:D", "B:D")
 
 
-def sheet(cols, levels, table=L8, seed=0):
+# doe.py にもあります
+def sheet(cols, levels, table=L8, repeat=1, seed=0):
     """実験の順番と条件の一覧。levels は要因 → 2 つの値"""
     order = np.random.default_rng(seed).permutation(
-        len(table))
+        np.repeat(range(len(table)), repeat))
     print("順", "行", *levels, sep="\t")
     for i, r in enumerate(order, 1):
         row = [levels[k][table[r, c - 1]]
